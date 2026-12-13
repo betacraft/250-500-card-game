@@ -111,7 +111,7 @@ export function clearStoredEvents(): void {
   }
 }
 
-/** Forget every analytics key. Tests use this so later cases stay off. */
+/** Forget every analytics key so the next test starts from the build default. */
 export function clearAnalyticsStorage(): void {
   memory = [];
   try {
@@ -119,6 +119,7 @@ export function clearAnalyticsStorage(): void {
     localStorage.removeItem(ANON_KEY);
     localStorage.removeItem(VISIT_KEY);
     localStorage.removeItem(FIRST_HAND_KEY);
+    localStorage.removeItem('analytics_enabled');
   } catch {
     /* ignore */
   }

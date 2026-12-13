@@ -4,7 +4,7 @@ import { resetAnalyticsSession, startAnalyticsSession } from './session';
 import { clearSinks, setSessionId } from './track';
 import { clearAnalyticsStorage } from './storage';
 
-export { ANALYTICS_ENABLED, isAnalyticsEnabled } from './flag';
+export { ANALYTICS_ENABLED, analyticsDefaultFrom, isAnalyticsEnabled, setAnalyticsChoice } from './flag';
 export { track, setAnalyticsContext, registerSink, bufferedEvents } from './track';
 export { exportAnalytics } from './inspector';
 export type { AnalyticsEvent, Sink } from './types';

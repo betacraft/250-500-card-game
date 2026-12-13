@@ -45,6 +45,10 @@ export function HomePage(): JSX.Element {
         </Link>
       </section>
 
+      <Link to="/settings" className="mx-auto mt-6 inline-flex min-h-11 items-center justify-center text-sm text-stone-700 underline">
+        Settings
+      </Link>
+
       <footer className="mt-8 text-center text-xs text-stone-500">
         v0.1.0 · Free to play · Works offline
       </footer>

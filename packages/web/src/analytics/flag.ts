@@ -1,14 +1,30 @@
 /**
- * Soft-launch analytics ships off. `VITE_ANALYTICS_DEFAULT_ON=true` is Mayuresh's
- * deploy-time switch. With the default build, nothing is recorded until `?analytics=1`.
+ * Launch default is on. Unset, `true`, and `1` record for a fresh player.
+ * `VITE_ANALYTICS_DEFAULT_ON=false` or `0` forces that fresh default off.
+ * A saved `analytics_enabled` of `0` or `1` always wins over the default.
  */
-export const ANALYTICS_ENABLED = false;
+export const ANALYTICS_ENABLED = true;
 
 const FLAG = 'analytics_enabled';
 
-/** True when this build should collect analytics before anyone opts in. */
+/** True unless the build flag is the explicit off values `false` or `0`. */
+export function analyticsDefaultFrom(raw: string | undefined): boolean {
+  if (raw === 'false' || raw === '0') return false;
+  return ANALYTICS_ENABLED;
+}
+
+/** Whether a fresh browser should record, before any saved choice. */
 export function analyticsDefaultOn(): boolean {
-  return ANALYTICS_ENABLED || import.meta.env.VITE_ANALYTICS_DEFAULT_ON === 'true';
+  return analyticsDefaultFrom(import.meta.env.VITE_ANALYTICS_DEFAULT_ON);
+}
+
+/** Persists the Settings choice so a reload keeps it. */
+export function setAnalyticsChoice(on: boolean): void {
+  try {
+    window.localStorage.setItem(FLAG, on ? '1' : '0');
+  } catch {
+    /* private mode */
+  }
 }
 
 /**

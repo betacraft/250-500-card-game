@@ -1,18 +1,17 @@
 # Analytics
 
-Local-only event log for playtest. It is **off by default**. Nothing is sent over the network, nothing is stored in a cookie, and the only identifier is a random UUID created in the browser.
+Local-only event log. It is **on by default** for a fresh player. Nothing is sent over the network, nothing is stored in a cookie, and the only identifier is a random UUID created in the browser.
 
-## Turn it on
+## Default
 
-Any one of these is enough:
+`VITE_ANALYTICS_DEFAULT_ON` is unset, `true`, or `1` on the launch build. A browser with no saved choice then records on this device. Set the variable to `false` or `0` to force that fresh default off. A saved choice always wins over the build default.
 
-- Open a page with `?analytics=1`. That choice is saved as `localStorage.analytics_enabled = 1` and stays on after Home or any other navigation.
-- Set `localStorage.analytics_enabled` to `1` yourself.
-- Build with `VITE_ANALYTICS_DEFAULT_ON=true`. That is Mayuresh's deploy-time decision. The default build leaves it unset, so analytics stays off until someone opts in.
+## Turn it off or back on
 
-`?analytics=0` opts out. On the default build it clears the stored flag. On a build that defaults on, it stores `analytics_enabled = 0` so the opt-out survives the next page.
+- Settings → **Local-only analytics**. Off stores `localStorage.analytics_enabled = 0`. On stores `1`. The choice survives a reload.
+- Open a page with `?analytics=0` to opt out, or `?analytics=1` to opt in. On the launch build, `?analytics=0` stores `0` so the opt-out survives the next page. On a build that defaults off, `?analytics=0` clears the stored flag.
 
-When it is off, `track()` returns immediately. No events are kept and no analytics keys are written. A build with the default flag records 0 events until opt-in. `export()` still reads a log that was stored on an earlier page, once the stored flag (or the build default) says analytics is on.
+When it is off, `track()` returns immediately and no new events are written. Events already stored stay on the device until cleared. `export()` reads that log once analytics is on again.
 
 `?debug=1` adds an **Export analytics** button that downloads the JSON. The console also prints each event when `?debug=1` is set or the app is running in dev, but only if analytics is on.
 
@@ -82,7 +81,7 @@ Storage keys, only while analytics is on:
 
 ## Verify with taps
 
-1. Open `/play?analytics=1&debug=1`.
+1. Open `/play?debug=1`. A fresh visit is already recording. Settings can turn it off. `?analytics=0` does the same.
 2. Deal 250, bid, declare, play the hand, then New game.
 3. `window.__analytics.events().map((event) => event.name)` includes, in order: `session_start`, `game_start`, `hand_start`, `bid_placed`, `auction_won`, `cards_called`, `hand_complete`, `first_hand_finished`. Leaving with New game adds `game_abandoned` (`reason: 'new_game'`) and `new_game`, and does not add `game_complete`.
 4. A finished match is first to 1000. In dev, `/play?analytics=1&target=1` ends when any score reaches 1, and that result emits `game_complete`. **Play again** deals the same game again, with no abandon confirm, and emits `game_start` with `replay: true`. It does not emit `new_game`.

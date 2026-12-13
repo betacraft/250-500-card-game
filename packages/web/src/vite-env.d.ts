@@ -12,5 +12,6 @@ declare module '*.mp3' {
 
 interface ImportMetaEnv {
   readonly VITE_BUILD_HASH?: string;
+  /** Unset, true, or 1 starts local analytics on. false or 0 forces the fresh default off. */
   readonly VITE_ANALYTICS_DEFAULT_ON?: string;
 }

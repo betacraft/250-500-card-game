@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { legalPlaysFor, nextBidder, rulesFor } from '@250-500/shared';
 import { ExportAnalyticsButton } from './ExportAnalyticsButton';
-import { analyticsDefaultOn, isAnalyticsEnabled, resolveAnalytics } from './flag';
+import { ANALYTICS_ENABLED, analyticsDefaultFrom, analyticsDefaultOn, isAnalyticsEnabled, resolveAnalytics, setAnalyticsChoice } from './flag';
 import { installAnalytics, resetAnalyticsForTests } from './index';
 import { setLocalTargetForTests } from './local-target';
 import { registerSink, track } from './track';
@@ -34,34 +34,51 @@ describe('analytics flag', () => {
     window.history.pushState({}, '', '/');
   });
 
-  it('is off by default and writes nothing', () => {
-    expect(isAnalyticsEnabled()).toBe(false);
+  it('is on by default and records only on this device', () => {
+    expect(ANALYTICS_ENABLED).toBe(true);
+    expect(analyticsDefaultOn()).toBe(true);
+    expect(analyticsDefaultFrom(undefined)).toBe(true);
+    expect(analyticsDefaultFrom('')).toBe(true);
+    expect(analyticsDefaultFrom('true')).toBe(true);
+    expect(analyticsDefaultFrom('1')).toBe(true);
+    expect(analyticsDefaultFrom('false')).toBe(false);
+    expect(analyticsDefaultFrom('0')).toBe(false);
+    expect(isAnalyticsEnabled()).toBe(true);
+    expect(localStorage.getItem('analytics_enabled')).toBeNull();
     installAnalytics();
+    expect(localStorage.getItem('analytics_events')).toContain('session_start');
+    expect(localStorage.getItem('analytics_anon_id')).toBeTruthy();
+    expect(document.cookie).toBe('');
+    const before = localStorage.getItem('analytics_events');
+    setAnalyticsChoice(false);
+    expect(isAnalyticsEnabled()).toBe(false);
     track('game_start', {});
     noteHandComplete(false, 160, 40, true, true);
     trackAdWatched();
     trackPurchase();
+    expect(localStorage.getItem('analytics_events')).toBe(before);
     expect(window.__analytics?.events()).toEqual([]);
-    expect(window.__analytics?.sessionId).toBeNull();
-    expect(localStorage.getItem('analytics_events')).toBeNull();
-    expect(localStorage.getItem('analytics_anon_id')).toBeNull();
-    expect(localStorage.getItem('analytics_visit')).toBeNull();
-    expect(localStorage.getItem('analytics_first_hand')).toBeNull();
-    expect(document.cookie).toBe('');
+    setAnalyticsChoice(true);
+    expect(isAnalyticsEnabled()).toBe(true);
+    track('game_start', {});
+    expect(localStorage.getItem('analytics_events')).not.toBe(before);
+    expect(window.__analytics?.events().some((event) => event.name === 'game_start')).toBe(true);
   });
 
   it('turns on from the query or localStorage and keeps the choice', () => {
-    expect(analyticsDefaultOn()).toBe(false);
+    expect(analyticsDefaultOn()).toBe(true);
+    expect(isAnalyticsEnabled()).toBe(true);
+    expect(localStorage.getItem('analytics_enabled')).toBeNull();
+    window.history.pushState({}, '', '/?analytics=0');
+    expect(isAnalyticsEnabled()).toBe(false);
+    expect(localStorage.getItem('analytics_enabled')).toBe('0');
+    window.history.pushState({}, '', '/play');
+    expect(isAnalyticsEnabled()).toBe(false);
     window.history.pushState({}, '', '/?analytics=1');
     expect(isAnalyticsEnabled()).toBe(true);
     expect(localStorage.getItem('analytics_enabled')).toBe('1');
-    window.history.pushState({}, '', '/play');
-    expect(isAnalyticsEnabled()).toBe(true);
-    window.history.pushState({}, '', '/?analytics=0');
-    expect(isAnalyticsEnabled()).toBe(false);
-    expect(localStorage.getItem('analytics_enabled')).toBeNull();
     window.history.pushState({}, '', '/');
-    expect(isAnalyticsEnabled()).toBe(false);
+    expect(isAnalyticsEnabled()).toBe(true);
   });
 
   it('covers both build defaults', () => {

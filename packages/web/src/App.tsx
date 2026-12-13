@@ -1,5 +1,6 @@
 import { Routes, Route } from 'react-router-dom';
 import { HomePage } from './pages/HomePage';
+import { SettingsPage } from './pages/SettingsPage';
 import { ScorekeeperSetupPage } from './pages/ScorekeeperSetupPage';
 import { ScorekeeperHandPage } from './pages/ScorekeeperHandPage';
 import { OnlineHomePage } from './pages/OnlineHomePage';
@@ -14,6 +15,7 @@ export function App(): JSX.Element {
   return (
     <Routes>
       <Route path="/" element={<HomePage />} />
+      <Route path="/settings" element={<SettingsPage />} />
       <Route path="/scorekeeper/setup" element={<ScorekeeperSetupPage />} />
       <Route path="/scorekeeper/hand" element={<ScorekeeperHandPage />} />
       <Route path="/online" element={<OnlineHomePage />} />

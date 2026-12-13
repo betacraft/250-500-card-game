@@ -428,6 +428,7 @@ Same as Phase 1 but at workspace root, runs across all packages.
 | 30 | **The overlay says the calls once, and the toast sits above the felt** | The auction overlay keeps trump and the called cards on the status line, as A♠ A♥ A♦, and the auction list does not repeat them. The partner toast sits just above the felt, so it misses the Led and Winning line and the trick cards. | 2026-11-26 |
 | 31 | **The partner toast replaces the status line** | While a partner announcement is up it takes the place of "Your turn" or "Bot to play" in the row under the felt. The row stays the same height, and the toast does not cover the summary, the partner line, the trick header, the cards, or the hand. | 2026-11-26 |
 | 32 | **Called cards use one symbol label** | `cardLabel` writes every visible call as `K♣`. The auction line lists only the bids. Trump and the called cards stay on the status line, once. | 2026-11-26 |
+| 33 | **Local analytics starts on** | A fresh player records on this device when `VITE_ANALYTICS_DEFAULT_ON` is unset, `true`, or `1`. `false` or `0` forces that default off. Settings stores `analytics_enabled` as `1` or `0`, and that choice wins. Nothing leaves the device: no cookies, no network, no PII. Scoring is unchanged. | 2026-12-13 |
 
 ---
 
